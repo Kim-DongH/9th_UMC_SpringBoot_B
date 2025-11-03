@@ -1,0 +1,107 @@
+// com.example.umc9th.domain.review.repository.ReviewRepositoryImpl
+package com.example.umc9th.domain.review.repository;
+
+import com.example.umc9th.domain.review.dto.ReviewDto;
+import com.example.umc9th.domain.review.dto.ReviewSortKey;
+import com.example.umc9th.domain.review.entity.QReview;
+import com.example.umc9th.domain.store.entity.QStore;
+import com.example.umc9th.domain.member.entity.QMember;
+import com.querydsl.core.types.OrderSpecifier;
+import com.querydsl.core.types.Projections;
+import com.querydsl.core.types.dsl.ComparableExpressionBase;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+
+import java.util.List;
+
+@RequiredArgsConstructor
+public class ReviewRepositoryImpl implements ReviewQueryRepository {
+
+    private final JPAQueryFactory queryFactory;
+
+    @Override
+    public Page<ReviewDto> search(String location, Integer starFloor, Long storeId, String storeName,
+                                  Long memberId, ReviewSortKey sortKey, boolean desc, Pageable pageable) {
+
+        QReview r = QReview.review;
+        QStore  s = QStore.store;
+        QMember m = QMember.member;
+
+        // 정렬 화이트리스트 (사용자 입력 직접 사용 금지)
+        ComparableExpressionBase<?> target = switch (sortKey) {
+            case STAR       -> r.star;
+            case STORE_NAME -> s.name;
+            default         -> r.createdAt;
+        };
+        OrderSpecifier<?> order = desc ? target.desc() : target.asc();
+
+        List<ReviewDto> content = queryFactory
+                .select(Projections.constructor(ReviewDto.class,
+                        r.id,
+                        s.id,
+                        s.name,
+                        m.id,
+                        r.star,
+                        r.address,
+                        r.createdAt,
+                        r.content
+                ))
+                .from(r)
+                .leftJoin(r.store, s).fetchJoin()
+                .leftJoin(r.member, m).fetchJoin()
+                .where(
+                        byLocation(location, r),
+                        byStarBand(starFloor, r),
+                        byStoreId(storeId, s),
+                        byStoreName(storeName, s),
+                        byMemberId(memberId, m)
+                )
+                .orderBy(order)
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+
+        Long total = queryFactory
+                .select(r.id.count())
+                .from(r)
+                .leftJoin(r.store, s)
+                .leftJoin(r.member, m)
+                .where(
+                        byLocation(location, r),
+                        byStarBand(starFloor, r),
+                        byStoreId(storeId, s),
+                        byStoreName(storeName, s),
+                        byMemberId(memberId, m)
+                )
+                .fetchOne();
+
+        return new PageImpl<>(content, pageable, total == null ? 0 : total);
+    }
+
+    // ---- 동적 조건 헬퍼 ----
+    private BooleanExpression byLocation(String keyword, QReview r) {
+        return (keyword == null || keyword.isBlank()) ? null : r.address.containsIgnoreCase(keyword);
+    }
+
+    // 5 → [5.0, 5.0], 4 → [4.0, 4.999…]
+    private BooleanExpression byStarBand(Integer floor, QReview r) {
+        if (floor == null) return null;
+        double start = floor;
+        double end = (floor >= 5) ? 5.0 : floor + 0.9999;
+        return r.star.between(start, end);
+    }
+
+    private BooleanExpression byStoreId(Long storeId, QStore s) {
+        return (storeId == null) ? null : s.id.eq(storeId);
+    }
+
+    private BooleanExpression byStoreName(String name, QStore s) {
+        return (name == null || name.isBlank()) ? null : s.name.eq(name);
+    }
+
+    private BooleanExpression byMemberId(Long memberId, QMember m) {
+        return (memberId == null) ? null : m.id.eq(memberId);
+    }
+}

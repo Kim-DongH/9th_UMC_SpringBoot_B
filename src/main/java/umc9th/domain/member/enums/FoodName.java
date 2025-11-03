@@ -1,0 +1,5 @@
+package umc9th.domain.member.enums;
+
+public enum FoodName {
+    KOREAN, JAPANESE, CHINESE, WESTERN, ETC
+}
