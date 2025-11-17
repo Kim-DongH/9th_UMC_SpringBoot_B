@@ -1,5 +1,6 @@
 package umc9th.global.apiPayload.handler;
 
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import umc9th.global.apiPayload.ApiResponse;
 import umc9th.global.apiPayload.code.BaseErrorCode;
 import umc9th.global.apiPayload.code.GeneralErrorCode;
@@ -7,6 +8,9 @@ import umc9th.global.apiPayload.exception.GeneralException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GeneralExceptionAdvice {
@@ -23,6 +27,30 @@ public class GeneralExceptionAdvice {
                                 null
                         )
                 );
+    }
+
+    // @Valid 검증 실패 처리
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Map<String, String>>> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex
+    ) {
+        Map<String, String> errors = new HashMap<>();
+
+        // 어떤 필드가 왜 실패했는지 수집
+        ex.getBindingResult()
+                .getFieldErrors()
+                .forEach(error ->
+                        errors.put(error.getField(), error.getDefaultMessage())
+                );
+
+        // 공통 에러코드 사용
+        GeneralErrorCode code = GeneralErrorCode.VALID_FAIL;
+
+        return ResponseEntity.status(code.getStatus())
+                .body(ApiResponse.onFailure(
+                        code,
+                        errors
+                ));
     }
 
     // 그 외의 정의되지 않은 모든 예외 처리

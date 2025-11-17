@@ -25,3 +25,4 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     Optional<Member> findByNameAndDeletedAtIsNull(String name);
 }
 
+

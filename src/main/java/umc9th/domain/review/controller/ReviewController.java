@@ -6,6 +6,7 @@ import com.example.umc9th.domain.review.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
+import umc9th.global.apiPayload.ApiResponse;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,4 +29,17 @@ public class ReviewController {
         return reviewService.search(location, starFloor, shopName, sortKey, desc, page, size, authorId);
         // authorId는 “내가 쓴 리뷰만” 옵션이 필요할 때 사용 (없으면 null)
     }
+
+    @PostMapping("/stores/{storeId}")
+    public ApiResponse<ReviewCreateResponse.Create> createReview(
+            @PathVariable Long storeId,
+            @Valid @RequestBody ReviewCreateRequest.Create request
+    ) {
+        return ApiResponse.onSuccess(
+                // 성공 코드 (없으면 GeneralSuccessCode.SUCCESS 같은 걸로 일단 써도 돼)
+                umc9th.global.apiPayload.code.GeneralSuccessCode.OK,
+                reviewService.createReview(storeId, request)
+        );
+    }
+
 }

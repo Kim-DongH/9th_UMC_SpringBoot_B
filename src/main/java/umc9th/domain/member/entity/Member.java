@@ -48,6 +48,7 @@ public class Member extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
+    @Builder.Default
     private SocialType socialType;
 
     @Column(nullable = false, length = 100)
@@ -60,6 +61,7 @@ public class Member extends BaseEntity {
     private String phoneNumber;
 
     @Column(nullable = false)
+    @Builder.Default
     private Integer point = 0;
 
     private LocalDateTime deletedAt;
@@ -74,9 +76,10 @@ public class Member extends BaseEntity {
 
     // N:M (조인 엔티티)
     @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<MemberFood> likedFoods = new ArrayList<>();
 
     @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<MemberTerm> agreedTerms = new ArrayList<>();
-
 }

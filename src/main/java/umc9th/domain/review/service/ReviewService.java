@@ -2,6 +2,8 @@ package umc9th.domain.review.service;
 
 import com.example.umc9th.domain.review.dto.ReviewDto;
 import com.example.umc9th.domain.review.dto.ReviewSortKey;
+import umc9th.domain.review.dto.ReviewRequestDto;
+import umc9th.domain.review.dto.ReviewResponseDto;
 import umc9th.domain.review.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -25,5 +27,10 @@ public class ReviewService {
                 reviewRepository.countForSearch(location, starFloor, shopName, authorId);
 
         return new PageImpl<>(content, PageRequest.of(page, size), total);
+    }
+
+    public interface ReviewService {
+
+        ReviewResponseDto.Create createReview(ReviewRequestDto.Create dto);
     }
 }
