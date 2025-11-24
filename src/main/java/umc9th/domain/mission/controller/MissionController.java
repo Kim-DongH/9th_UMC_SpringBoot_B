@@ -3,6 +3,7 @@ package umc9th.domain.mission.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import umc9th.domain.mission.dto.MissionChallengeResponse;
+import umc9th.domain.mission.dto.MissionResDTO;
 import umc9th.domain.mission.service.MissionCommandService;
 import umc9th.global.apiPayload.ApiResponse;
 import umc9th.global.apiPayload.code.successType.MissionSuccessCode;
@@ -10,7 +11,7 @@ import umc9th.global.apiPayload.code.successType.MissionSuccessCode;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/missions")
-public class MissionController {
+public class MissionController implements MissionControllerDocs{
 
     private final MissionCommandService missionCommandService;
 
@@ -24,4 +25,16 @@ public class MissionController {
                 missionCommandService.challengeMission(missionId)
         );
     }
+
+    @PatchMapping("/{missionId}/complete")
+    public ApiResponse<MissionResDTO.MissionDetailDTO> completeMission(
+            @RequestParam Long memberId,
+            @PathVariable Long missionId
+    ) {
+        return ApiResponse.onSuccess(
+                MissionSuccessCode.UPDATED,
+                missionService.completeMission(memberId, missionId)
+        );
+    }
+
 }

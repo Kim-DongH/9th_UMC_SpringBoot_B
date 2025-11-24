@@ -3,15 +3,18 @@ package umc9th.domain.review.controller;
 import com.example.umc9th.domain.review.dto.ReviewDto;
 import com.example.umc9th.domain.review.dto.ReviewSortKey;
 import com.example.umc9th.domain.review.service.ReviewService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
+import umc9th.domain.review.dto.ReviewResDTO;
+import umc9th.domain.review.exception.code.ReviewSuccessCode;
 import umc9th.global.apiPayload.ApiResponse;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/reviews")
-public class ReviewController {
+public class ReviewController implements ReviewControllerDocs{
 
     private final ReviewService reviewService;
 
@@ -41,5 +44,16 @@ public class ReviewController {
                 reviewService.createReview(storeId, request)
         );
     }
+
+    // 가게 리뷰 목록 조회 API
+    @GetMapping("/stores/{storeId}")
+    public ApiResponse<ReviewResDTO.ReviewPreViewListDTO> getStoreReviews(
+            @PathVariable Long storeId,
+            @RequestParam(defaultValue = "1") Integer page
+    ) {
+        ReviewSuccessCode code = ReviewSuccessCode.FOUND;
+        return ApiResponse.onSuccess(code, reviewService.getStoreReviews(storeId, page));
+    }
+
 
 }
