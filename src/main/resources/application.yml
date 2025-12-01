@@ -3,7 +3,14 @@ spring:
     show-sql: false
     properties:
       hibernate.format_sql: true
-      hibernate.highlight_sql: true
+      hibernate.highlight_sql: truejwt:
+
+  token:
+    secretKey: ZGh3YWlkc2F2ZXdhZXZ3b2EgMTM5ZXUgMDMxdWMyIHEyMiBAIDAgKTJFVio=
+    expiration:
+      access: 14400000
+
+
 
 logging:
   level:

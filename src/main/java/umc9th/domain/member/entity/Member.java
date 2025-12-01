@@ -5,6 +5,7 @@ import com.example.umc9th.domain.member.entity.mapping.MemberTerm;
 import com.example.umc9th.domain.member.enums.Gender;
 import umc9th.domain.review.entity.Review;
 import umc9th.domain.review.entity.Reply;
+import umc9th.global.auth.enums.Role;
 import umc9th.global.auth.enums.SocialType;
 import umc9th.global.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -24,6 +25,15 @@ import java.time.LocalDateTime;
 @Table(name = "member")
 @EntityListeners(AuditingEntityListener.class)
 public class Member extends BaseEntity {
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

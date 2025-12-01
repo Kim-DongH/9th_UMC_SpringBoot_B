@@ -1,4 +1,5 @@
 package umc9th.domain.member.service.query;
 
-public interface MemberQueryService {
-}
+import jakarta.validation.Valid;
+import umc9th.domain.member.dto.req.MemberReqDTO;
+
